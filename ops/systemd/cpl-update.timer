@@ -1,0 +1,14 @@
+# Schedules cpl-update.service every morning.
+# Status: systemctl --user list-timers cpl-update.timer
+[Unit]
+Description=Daily CPL Analytics update at 06:00 Cambodia time
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 Asia/Phnom_Penh
+# If the laptop was off/asleep at 06:00, run as soon as it's back
+Persistent=true
+# Start at a random moment within 10 min (be polite to their server)
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

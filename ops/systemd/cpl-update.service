@@ -1,0 +1,21 @@
+# Runs the daily scraper update once (started by cpl-update.timer).
+# Logs: journalctl --user -u cpl-update
+[Unit]
+Description=CPL Analytics: fetch newest results and upsert into Postgres
+# Wait for network before fetching the website
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# oneshot = run to completion and exit (not a long-running server)
+Type=oneshot
+WorkingDirectory=%h/sidequest/CPL_Analytics/cpl-analytics/scraper
+# fnm's stable "default" alias; systemd doesn't load your shell, so set PATH explicitly
+Environment=PATH=%h/.local/share/fnm/aliases/default/bin:/usr/bin
+ExecStart=%h/.local/share/fnm/aliases/default/bin/npm run -s update
+# Safety: the process can never gain more privileges (e.g. via sudo/setuid)
+NoNewPrivileges=true
+# Kill it if it hangs (normal run takes ~2s)
+TimeoutStartSec=5min
+# Low priority so it never slows down your machine
+Nice=10
