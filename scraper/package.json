@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "fetch": "tsx src/fetch-page.ts"
+    "fetch": "tsx src/fetch-page.ts",
+    "fetch:all": "tsx src/fetch-all.ts"
   },
   "keywords": [],
   "author": "",
