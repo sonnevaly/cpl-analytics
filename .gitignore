@@ -1,5 +1,8 @@
 node_modules/
 .env
+# Any other env file (.env.neon, .env.production, ...) holds real secrets too
+.env.*
+!.env.example
 scraper/data/raw/
 CLAUDE.md
 dist/

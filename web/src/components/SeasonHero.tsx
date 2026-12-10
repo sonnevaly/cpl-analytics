@@ -17,7 +17,8 @@ export function SeasonHero({ season, seasons, status, action }: Props) {
           <h1 className="font-display text-4xl leading-none font-bold text-balance sm:text-6xl">{season.name}</h1>
           <p className="mt-3 text-lg text-white/85">{status}</p>
         </div>
-        <SeasonPicker seasons={seasons} currentId={season.id} action={action} />
+        {/* Only show the picker when there is something to choose from (see SHOW_PAST_SEASONS). */}
+        {seasons.length > 1 ? <SeasonPicker seasons={seasons} currentId={season.id} action={action} /> : null}
       </div>
     </div>
   );

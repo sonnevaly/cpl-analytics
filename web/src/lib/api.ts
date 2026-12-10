@@ -7,6 +7,12 @@ const API_URL = process.env.API_URL ?? "http://127.0.0.1:4000";
 
 export const CPL_COMPETITION_ID = 1;
 
+/**
+ * Phase 1 shows only the current CPL season (see CLAUDE.md "Phases").
+ * false: no season picker, ?season= is ignored. Set to true in a later phase.
+ */
+export const SHOW_PAST_SEASONS = false;
+
 export interface Season {
   id: number;
   name: string;
@@ -108,10 +114,14 @@ export async function resolveSeason(raw: string | string[] | undefined): Promise
   seasons: Season[];
 }> {
   const seasons = await getSeasons();
+  const latestCpl = seasons.find((s) => s.competitionId === CPL_COMPETITION_ID) ?? null;
+  if (!SHOW_PAST_SEASONS) {
+    // Only the current CPL season exists as far as the site is concerned.
+    return { season: latestCpl, seasons: latestCpl ? [latestCpl] : [] };
+  }
   const value = Array.isArray(raw) ? raw[0] : raw;
   if (value === undefined || value === "") {
-    const latestCpl = seasons.find((s) => s.competitionId === CPL_COMPETITION_ID) ?? seasons[0] ?? null;
-    return { season: latestCpl, seasons };
+    return { season: latestCpl ?? seasons[0] ?? null, seasons };
   }
   const id = Number(value);
   return { season: seasons.find((s) => s.id === id) ?? null, seasons };

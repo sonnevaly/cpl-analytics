@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import pg from "pg";
 import type {
   RawClub,
@@ -7,9 +8,16 @@ import type {
   RawSeasonClub,
 } from "./types.ts";
 
-/** Connect using DATABASE_URL from the repo-root .env (Node's built-in loader). */
+/**
+ * Connect using DATABASE_URL.
+ * - Locally: read from the repo-root .env (if the file exists).
+ * - GitHub Actions: there is no .env; DATABASE_URL comes from an encrypted secret.
+ * loadEnvFile never overwrites a variable that's already set, so
+ * `DATABASE_URL=... npm run update` always wins over .env.
+ */
 export async function connectDb(): Promise<pg.Client> {
-  process.loadEnvFile(new URL("../../.env", import.meta.url));
+  const rootEnv = new URL("../../.env", import.meta.url);
+  if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set in .env");
   const db = new pg.Client({ connectionString: url });
