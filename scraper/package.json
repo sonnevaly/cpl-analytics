@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "fetch": "tsx src/fetch-page.ts",
     "fetch:all": "tsx src/fetch-all.ts",
-    "load:db": "tsx src/load-db.ts"
+    "load:db": "tsx src/load-db.ts",
+    "update": "tsx src/update.ts"
   },
   "keywords": [],
   "author": "",
