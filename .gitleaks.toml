@@ -1,0 +1,35 @@
+# gitleaks config: the built-in rules + extra rules for secrets this project has.
+# Built-in rules only catch known key formats (AWS, GitHub, Stripe...).
+# They do NOT catch a plain DB password like POSTGRES_PASSWORD=..., so we add that.
+
+[extend]
+useDefault = true
+
+# KEY=value or key: value where KEY looks like a password/secret/token.
+[[rules]]
+id = "env-style-secret"
+description = "Password, secret or token assigned a value"
+regex = '''(?i)[a-z0-9_]*(?:password|passwd|pwd|secret|token|api_?key)[a-z0-9_]*\s*[=:]\s*['"]?([^\s'"#]{6,})'''
+secretGroup = 1
+keywords = ["password", "passwd", "pwd", "secret", "token", "api_key", "apikey"]
+
+  # Not secrets: placeholders and references to env vars.
+  [[rules.allowlists]]
+  regexes = [
+    '''^your_''',           # .env.example placeholders
+    '''^change-?me$''',
+    '''^\$\{''',            # ${POSTGRES_PASSWORD} in docker-compose
+    '''^\$\$\{''',
+    '''^process\.env\.''',  # password: process.env.X in code
+  ]
+
+# Connection strings with an embedded password: postgres://user:PASSWORD@host
+[[rules]]
+id = "url-with-password"
+description = "Database/service URL with an embedded password"
+regex = '''(?i)\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|amqp)://[^:\s/@]+:([^@\s]+)@'''
+secretGroup = 1
+keywords = ["://"]
+
+  [[rules.allowlists]]
+  regexes = ['''^your_''', '''^\$\{''', '''^PASSWORD$''']

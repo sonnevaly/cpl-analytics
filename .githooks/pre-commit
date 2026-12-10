@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs before every `git commit`.
+# Scans ONLY the staged changes for secrets (passwords, API keys, tokens).
+# If it finds one, the commit is blocked.
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so secrets can't be checked." >&2
+  echo "Install it with: sudo pacman -S gitleaks" >&2
+  exit 1
+fi
+
+# --staged : only what you're about to commit
+# --redact : hide the secret in the output, so it doesn't end up in your terminal history
+exec gitleaks git --pre-commit --staged --redact --verbose --config .gitleaks.toml
