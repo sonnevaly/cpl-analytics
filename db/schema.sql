@@ -24,6 +24,13 @@ CREATE TABLE IF NOT EXISTS rounds (
     competition_season_id integer NOT NULL REFERENCES competition_seasons (id)
 );
 
+-- Late in a CPL season the league splits into a top group and a bottom group.
+-- The API doesn't say which round is which, so we set it by hand (db/rounds-split.sql).
+-- 1 = top group (title), 2 = bottom group, NULL = normal round (all teams).
+-- The scraper never overwrites this column.
+ALTER TABLE rounds ADD COLUMN IF NOT EXISTS split_group smallint
+    CHECK (split_group IN (1, 2));
+
 -- A club across all seasons. Use clubs.id to follow a team over time.
 CREATE TABLE IF NOT EXISTS clubs (
     id        integer PRIMARY KEY,
