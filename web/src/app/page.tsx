@@ -52,7 +52,7 @@ async function TableView({ searchParams }: { searchParams: PageProps<"/">["searc
   return (
     <>
       <SeasonHero season={season} seasons={seasons} status={status} action="/" />
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div data-season-content className="mx-auto grid max-w-6xl gap-12 px-4 py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section aria-label="League table">
           <StandingsTable rows={rows} competitionId={season.competitionId} caption={`${season.name} table`} />
         </section>

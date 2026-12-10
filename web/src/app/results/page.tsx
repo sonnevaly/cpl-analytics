@@ -42,7 +42,7 @@ async function ResultsView({ searchParams }: { searchParams: PageProps<"/results
   return (
     <>
       <SeasonHero season={season} seasons={seasons} status={status} action="/results" />
-      <div className="mx-auto max-w-3xl px-4 py-8">
+      <div data-season-content className="mx-auto max-w-3xl px-4 py-8">
         <p className="mb-8">
           <Link href={`/?season=${season.id}`} className="font-medium text-royal underline underline-offset-4">
             {season.name} table
