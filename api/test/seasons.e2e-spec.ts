@@ -27,7 +27,9 @@ describe('Seasons API (e2e)', () => {
 
   it('GET /seasons lists seasons, newest first', async () => {
     const res = await request(app.getHttpServer()).get('/seasons').expect(200);
-    expect(res.body.length).toBeGreaterThanOrEqual(13);
+    // CPL only: 2022, 2023/24, 2024/25, 2025/26, 2026/27
+    expect(res.body.length).toBeGreaterThanOrEqual(5);
+    expect(res.body.every((s: { competitionId: number }) => s.competitionId === 1)).toBe(true);
     expect(res.body[0].lastMatch >= res.body[1].lastMatch).toBe(true);
   });
 

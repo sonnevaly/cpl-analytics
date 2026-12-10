@@ -34,7 +34,7 @@ try {
   const secs = ((Date.now() - started.getTime()) / 1000).toFixed(1);
   console.log(
     `update done in ${secs}s: ${matches.size} matches checked → ` +
-      `${s.matchesInserted} new, ${s.matchesUpdated} existing (refreshed)`,
+      `${s.matchesInserted} new, ${s.matchesUpdated} existing (refreshed), ${s.skippedNonCpl} non-CPL skipped`,
   );
 } finally {
   await db.end();

@@ -8,10 +8,10 @@ const API_URL = process.env.API_URL ?? "http://127.0.0.1:4000";
 export const CPL_COMPETITION_ID = 1;
 
 /**
- * Phase 1 shows only the current CPL season (see CLAUDE.md "Phases").
- * false: no season picker, ?season= is ignored. Set to true in a later phase.
+ * Season picker on the table and results pages (CPL seasons only; the database
+ * holds nothing else). false: always the current season, ?season= is ignored.
  */
-export const SHOW_PAST_SEASONS = false;
+export const SHOW_PAST_SEASONS = true;
 
 export interface Season {
   id: number;
@@ -65,7 +65,14 @@ export interface MatchResult {
 }
 
 /** Thrown for a 404 from the API, so pages can show "not found" instead of an error. */
-export class NotFoundError extends Error {}
+export class NotFoundError extends Error {
+  override name = "NotFoundError";
+}
+
+/** True for an API 404 (checks the name too, in case the error passed through the cache). */
+export function isNotFound(err: unknown): boolean {
+  return err instanceof NotFoundError || (err instanceof Error && err.name === "NotFoundError");
+}
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`);
@@ -113,8 +120,9 @@ export async function resolveSeason(raw: string | string[] | undefined): Promise
   season: Season | null;
   seasons: Season[];
 }> {
-  const seasons = await getSeasons();
-  const latestCpl = seasons.find((s) => s.competitionId === CPL_COMPETITION_ID) ?? null;
+  // CPL only: even if the API ever returns other competitions, the site never shows them.
+  const seasons = (await getSeasons()).filter((s) => s.competitionId === CPL_COMPETITION_ID);
+  const latestCpl = seasons[0] ?? null;
   if (!SHOW_PAST_SEASONS) {
     // Only the current CPL season exists as far as the site is concerned.
     return { season: latestCpl, seasons: latestCpl ? [latestCpl] : [] };

@@ -6,7 +6,7 @@ import { DataUnavailable } from "@/components/DataUnavailable";
 import { ResultsList } from "@/components/ResultsList";
 import { SeasonHero, SeasonHeroSkeleton } from "@/components/SeasonHero";
 import { SeasonNotFound } from "@/components/SeasonNotFound";
-import { getAllResults, resolveSeason } from "@/lib/api";
+import { getAllResults, isNotFound, resolveSeason } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Results | CPL Analytics",
@@ -32,6 +32,8 @@ async function ResultsView({ searchParams }: { searchParams: PageProps<"/results
     const matches = season ? await getAllResults(season.id) : [];
     data = { season, seasons, matches };
   } catch (err) {
+    // The API answered 404: the season doesn't exist (any more). Not an outage.
+    if (isNotFound(err)) return <SeasonNotFound />;
     console.error("Results page: API unavailable", err); // details go to the server log only
     return <DataUnavailable retryHref={retryHref} />;
   }

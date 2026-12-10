@@ -25,6 +25,9 @@ export async function connectDb(): Promise<pg.Client> {
   return db;
 }
 
+/** The project's scope is the Cambodian Premier League only (competition id 1). */
+export const CPL_COMPETITION_ID = 1;
+
 /** "3" → 3, null/"" → null. Throws on garbage so bad data is noticed, not silently stored. */
 function toInt(value: string | number | null): number | null {
   if (value === null || value === "") return null;
@@ -47,6 +50,8 @@ export interface UpsertStats {
   clubs: number;
   seasonClubs: number;
   venues: number;
+  /** Matches from other competitions (League 2, cups, ...) that were ignored. */
+  skippedNonCpl: number;
   matchesInserted: number;
   matchesUpdated: number;
 }
@@ -57,7 +62,12 @@ export interface UpsertStats {
  * - If anything fails, ROLLBACK undoes it all: the DB is never half-written.
  * - Values go in as $1, $2... parameters, never glued into the SQL string (no SQL injection).
  */
-export async function upsertMatches(db: pg.Client, matches: RawMatch[]): Promise<UpsertStats> {
+export async function upsertMatches(db: pg.Client, allMatches: RawMatch[]): Promise<UpsertStats> {
+  // CPL only: filter here, the single entry point to the database, so nothing else gets in.
+  const matches = allMatches.filter(
+    (m) => m.competition_season_round.competition_season.competition.id === CPL_COMPETITION_ID,
+  );
+
   // Every match repeats its clubs, venue, season... A Map keyed by id keeps one copy of each.
   const competitions = new Map<number, RawCompetition>();
   const seasons = new Map<number, RawCompetitionSeason>();
@@ -200,6 +210,7 @@ export async function upsertMatches(db: pg.Client, matches: RawMatch[]): Promise
     clubs: clubs.size,
     seasonClubs: seasonClubs.size,
     venues: venues.size,
+    skippedNonCpl: allMatches.length - matches.length,
     matchesInserted,
     matchesUpdated,
   };

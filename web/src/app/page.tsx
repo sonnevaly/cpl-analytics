@@ -6,7 +6,7 @@ import { ResultsList } from "@/components/ResultsList";
 import { SeasonHero, SeasonHeroSkeleton } from "@/components/SeasonHero";
 import { SeasonNotFound } from "@/components/SeasonNotFound";
 import { StandingsTable } from "@/components/StandingsTable";
-import { getResults, getStandings, resolveSeason } from "@/lib/api";
+import { getResults, getStandings, isNotFound, resolveSeason } from "@/lib/api";
 
 // The page itself renders instantly; the part that depends on ?season= streams in
 // inside <Suspense> (required by Cache Components for URL-dependent content).
@@ -33,6 +33,8 @@ async function TableView({ searchParams }: { searchParams: PageProps<"/">["searc
       : [[], []];
     data = { season, seasons, rows, recent };
   } catch (err) {
+    // The API answered 404: the season doesn't exist (any more). Not an outage.
+    if (isNotFound(err)) return <SeasonNotFound />;
     console.error("Table page: API unavailable", err); // details go to the server log only
     return <DataUnavailable retryHref={retryHref} />;
   }

@@ -12,7 +12,7 @@ try {
   const s = await upsertMatches(db, matches);
   console.log(
     `Upserted: ${s.competitions} competitions, ${s.seasons} seasons, ${s.rounds} rounds, ` +
-      `${s.clubs} clubs, ${s.seasonClubs} season clubs, ${s.venues} venues | ` +
+      `${s.clubs} clubs, ${s.seasonClubs} season clubs, ${s.venues} venues, ${s.skippedNonCpl} non-CPL skipped | ` +
       `matches: ${s.matchesInserted} new, ${s.matchesUpdated} existing (refreshed)`,
   );
 } finally {

@@ -22,7 +22,7 @@ export function SeasonPicker({ seasons, currentId, action }: Props) {
   }
 
   return (
-    <form action={action} method="get" className="flex w-full items-start gap-2 sm:w-80">
+    <form action={action} method="get" className="flex w-full items-start gap-2 sm:w-44">
       <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm text-white/80">
         Season
         {/* key: re-create the select when the season changes (e.g. browser Back), so it always shows the page's season */}

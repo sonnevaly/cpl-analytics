@@ -35,15 +35,22 @@ export function SeasonSelect({ groups, currentId, action }: Props) {
         }}
         className="w-full rounded-sm border border-white/40 bg-royal-deep px-2 py-2 text-base text-white"
       >
-        {groups.map(([competition, list]) => (
-          <optgroup key={competition} label={competition}>
-            {list.map((s) => (
+        {groups.length === 1
+          ? // One competition (CPL only): no group headings, and "2025/26" instead of the full name.
+            groups[0]![1].map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {s.name.replace(groups[0]![0], "").trim() || s.name}
               </option>
+            ))
+          : groups.map(([competition, list]) => (
+              <optgroup key={competition} label={competition}>
+                {list.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
-          </optgroup>
-        ))}
       </select>
       {/* Screen readers hear this before choosing (WCAG 3.2.2: warn before a change of context). */}
       <span id={hintId} className="sr-only">
