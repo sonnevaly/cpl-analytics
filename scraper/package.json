@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "fetch": "tsx src/fetch-page.ts",
-    "fetch:all": "tsx src/fetch-all.ts"
+    "fetch:all": "tsx src/fetch-all.ts",
+    "load:db": "tsx src/load-db.ts"
   },
   "keywords": [],
   "author": "",
@@ -14,10 +15,14 @@
   "type": "module",
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
