@@ -2,15 +2,23 @@ import type { MatchResult } from "@/lib/api";
 import { formatKickOff, formatMatchDate } from "@/lib/format";
 import { TeamName } from "./TeamName";
 
-/** Group matches by week, keeping the API's newest-first order. */
+/**
+ * Group matches by week number, newest week first.
+ * A Map (not "consecutive matches") because rescheduled games are played weeks later:
+ * in date order, one week's matches can be split into separate blocks
+ * (e.g. League 2 2022: a week-14 match played two months after the rest).
+ * Within a week the API's newest-first order is kept.
+ */
 function byWeek(matches: MatchResult[]): Array<{ week: number; matches: MatchResult[] }> {
-  const groups: Array<{ week: number; matches: MatchResult[] }> = [];
+  const groups = new Map<number, MatchResult[]>();
   for (const m of matches) {
-    const last = groups.at(-1);
-    if (last && last.week === m.week) last.matches.push(m);
-    else groups.push({ week: m.week, matches: [m] });
+    const list = groups.get(m.week) ?? [];
+    list.push(m);
+    groups.set(m.week, list);
   }
-  return groups;
+  return [...groups]
+    .sort(([a], [b]) => b - a)
+    .map(([week, list]) => ({ week, matches: list }));
 }
 
 function MatchRow({ m, compact }: { m: MatchResult; compact: boolean }) {

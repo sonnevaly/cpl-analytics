@@ -39,7 +39,9 @@ async function TableView({ searchParams }: { searchParams: PageProps<"/">["searc
   const { season, seasons, rows, recent } = data;
   if (!season) return <SeasonNotFound />;
 
-  const latestWeek = recent[0]?.week;
+  // The highest week number, not the week of the newest match:
+  // a rescheduled game from an old week can be the most recent one played.
+  const latestWeek = recent.length > 0 ? Math.max(...recent.map((m) => m.week)) : undefined;
   const latestMatches = recent.filter((m) => m.week === latestWeek);
   const newestOfCompetition = seasons.find((s) => s.competitionId === season.competitionId);
   const status =
