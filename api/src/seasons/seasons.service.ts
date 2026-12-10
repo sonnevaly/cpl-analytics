@@ -16,6 +16,7 @@ export interface StandingRow {
   seasonClubId: number;
   clubId: number;
   teamName: string;
+  nameKm: string | null; // Khmer club name
   shortName: string;
   logoUrl: string | null;
   splitGroup: 1 | 2 | null;
@@ -33,6 +34,7 @@ interface Team {
   seasonClubId: number;
   clubId: number;
   name: string;
+  nameKm: string | null;
   shortName: string;
   logoUrl: string | null;
 }
@@ -77,7 +79,7 @@ export class SeasonsService {
     await this.assertExists(seasonId);
     return this.db.query<StandingRow>(
       `SELECT st.position::int, st.season_club_id AS "seasonClubId", st.club_id AS "clubId",
-              st.team_name AS "teamName", st.short_name AS "shortName", c.logo_url AS "logoUrl",
+              st.team_name AS "teamName", c.name_km AS "nameKm", st.short_name AS "shortName", c.logo_url AS "logoUrl",
               st.split_group AS "splitGroup",
               st.played::int, st.won::int, st.drawn::int, st.lost::int,
               st.goals_for::int AS "goalsFor", st.goals_against::int AS "goalsAgainst",
@@ -95,9 +97,9 @@ export class SeasonsService {
     await this.assertExists(seasonId);
     return this.db.query<MatchResult>(
       `SELECT m.id, m.date::text, m.kick_off::text AS "kickOff", m.week, v.name AS venue,
-              json_build_object('seasonClubId', h.id, 'clubId', h.club_id, 'name', h.name,
+              json_build_object('seasonClubId', h.id, 'clubId', h.club_id, 'name', h.name, 'nameKm', hc.name_km,
                                 'shortName', h.short_name, 'logoUrl', hc.logo_url) AS home,
-              json_build_object('seasonClubId', a.id, 'clubId', a.club_id, 'name', a.name,
+              json_build_object('seasonClubId', a.id, 'clubId', a.club_id, 'name', a.name, 'nameKm', ac.name_km,
                                 'shortName', a.short_name, 'logoUrl', ac.logo_url) AS away,
               m.home_goals AS "homeGoals", m.away_goals AS "awayGoals",
               m.home_ht AS "homeHalfTime", m.away_ht AS "awayHalfTime"

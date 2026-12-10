@@ -56,6 +56,7 @@ describe('Seasons API (e2e)', () => {
     expect(res.body[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(res.body[0].date >= res.body[4].date).toBe(true);
     expect(res.body[0].home).toHaveProperty('shortName');
+    expect(res.body[0].home).toHaveProperty('nameKm');
   });
 
   it('caps limit at 100', async () => {

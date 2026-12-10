@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/*
+  Palette: taken from the Cambodian flag (royal blue, red, white),
+  with a navy ink for text instead of grey-black.
+*/
+@theme {
+  --color-royal: #0a2f8f;      /* flag blue: header band, links, group-1 marker */
+  --color-royal-deep: #071f61; /* hover / pressed */
+  --color-flag-red: #c8102e;   /* flag red: the split line, losses */
+  --color-ink: #0b1a3f;        /* body text */
+  --color-slate: #56617d;      /* secondary text */
+  --color-mist: #eef1f8;       /* row tint, panels */
+  --color-rule: #d5dbe8;       /* table rules */
+
+  --font-sans: var(--font-kantumruy), system-ui, sans-serif;
+  --font-display: var(--font-barlow), var(--font-kantumruy), sans-serif;
+}
+
+html {
+  color: var(--color-ink);
+  background: #ffffff;
+}
+
+/* Scores and table numbers line up in columns. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 3px solid var(--color-flag-red);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
