@@ -44,13 +44,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <div className="flex-1">{children}</div>
         <footer className="border-t border-rule">
-          <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-slate">
-            Results from{" "}
-            <a href="https://www.cpl-cambodia.com" className="text-royal underline">
-              cpl-cambodia.com
-            </a>
-            , updated every morning. Not affiliated with the Cambodian Premier League.
-          </p>
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-8 gap-y-2 px-4 py-6 text-sm text-slate">
+            <p>
+              Results from{" "}
+              <a href="https://www.cpl-cambodia.com" className="text-royal underline">
+                cpl-cambodia.com
+              </a>
+              , updated every morning. Not affiliated with the Cambodian Premier League.
+            </p>
+            <p>
+              Built by{" "}
+              {/* rel="noopener noreferrer": the new tab can't control this page or see where the visitor came from */}
+              <a
+                href="https://github.com/sonnevaly"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-royal underline"
+              >
+                @sonnevaly
+              </a>
+            </p>
+          </div>
         </footer>
       </body>
     </html>
